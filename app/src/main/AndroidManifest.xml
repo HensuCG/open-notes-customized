@@ -92,6 +92,23 @@
                 <data android:mimeType="application/toml" />
                 <data android:mimeType="application/sql" />
                 <data android:mimeType="application/x-ndjson" />
+                <data android:mimeType="application/x-json" />
+                <data android:mimeType="application/json5" />
+                <data android:mimeType="application/jsonl" />
+                <data android:mimeType="application/ndjson" />
+                <data android:mimeType="application/geo+json" />
+                <data android:mimeType="application/problem+json" />
+                <data android:mimeType="application/vnd.api+json" />
+                <data android:mimeType="application/x-ipynb+json" />
+                <data android:mimeType="application/xhtml+xml" />
+                <data android:mimeType="application/rss+xml" />
+                <data android:mimeType="application/atom+xml" />
+                <data android:mimeType="image/svg+xml" />
+                <data android:mimeType="application/csv" />
+                <data android:mimeType="application/x-sh" />
+                <data android:mimeType="application/x-shellscript" />
+                <data android:mimeType="application/x-php" />
+                <data android:mimeType="application/x-subrip" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -100,20 +117,42 @@
                 <data android:scheme="content" android:host="*" />
                 <data android:scheme="file" android:host="*" />
                 <data android:mimeType="application/octet-stream" />
-                <data android:pathPattern=".*\\.txt" />
-                <data android:pathPattern=".*\\.md" />
-                <data android:pathPattern=".*\\.markdown" />
-                <data android:pathPattern=".*\\.log" />
-                <data android:pathPattern=".*\\.csv" />
-                <data android:pathPattern=".*\\.tsv" />
-                <data android:pathPattern=".*\\.json" />
-                <data android:pathPattern=".*\\.xml" />
-                <data android:pathPattern=".*\\.yaml" />
-                <data android:pathPattern=".*\\.yml" />
-                <data android:pathPattern=".*\\.ini" />
-                <data android:pathPattern=".*\\.conf" />
-                <data android:pathPattern=".*\\.toml" />
-                <data android:pathPattern=".*\\.properties" />
+                <data android:pathPattern=".*\\.txt" android:pathSuffix=".txt" />
+                <data android:pathPattern=".*\\.md" android:pathSuffix=".md" />
+                <data android:pathPattern=".*\\.markdown" android:pathSuffix=".markdown" />
+                <data android:pathPattern=".*\\.log" android:pathSuffix=".log" />
+                <data android:pathPattern=".*\\.csv" android:pathSuffix=".csv" />
+                <data android:pathPattern=".*\\.tsv" android:pathSuffix=".tsv" />
+                <data android:pathPattern=".*\\.json" android:pathSuffix=".json" />
+                <data android:pathPattern=".*\\.xml" android:pathSuffix=".xml" />
+                <data android:pathPattern=".*\\.yaml" android:pathSuffix=".yaml" />
+                <data android:pathPattern=".*\\.yml" android:pathSuffix=".yml" />
+                <data android:pathPattern=".*\\.ini" android:pathSuffix=".ini" />
+                <data android:pathPattern=".*\\.conf" android:pathSuffix=".conf" />
+                <data android:pathPattern=".*\\.toml" android:pathSuffix=".toml" />
+                <data android:pathPattern=".*\\.properties" android:pathSuffix=".properties" />
+                <data android:pathPattern=".*\\.text" android:pathSuffix=".text" />
+                <data android:pathPattern=".*\\.jsonl" android:pathSuffix=".jsonl" />
+                <data android:pathPattern=".*\\.ndjson" android:pathSuffix=".ndjson" />
+                <data android:pathPattern=".*\\.json5" android:pathSuffix=".json5" />
+                <data android:pathPattern=".*\\.geojson" android:pathSuffix=".geojson" />
+                <data android:pathPattern=".*\\.jsonc" android:pathSuffix=".jsonc" />
+                <data android:pathPattern=".*\\.ipynb" android:pathSuffix=".ipynb" />
+                <data android:pathPattern=".*\\.cfg" android:pathSuffix=".cfg" />
+                <data android:pathPattern=".*\\.config" android:pathSuffix=".config" />
+                <data android:pathPattern=".*\\.env" android:pathSuffix=".env" />
+                <data android:pathPattern=".*\\.editorconfig" android:pathSuffix=".editorconfig" />
+                <data android:pathPattern=".*\\.gitignore" android:pathSuffix=".gitignore" />
+                <data android:pathPattern=".*\\.sql" android:pathSuffix=".sql" />
+                <data android:pathPattern=".*\\.html" android:pathSuffix=".html" />
+                <data android:pathPattern=".*\\.css" android:pathSuffix=".css" />
+                <data android:pathPattern=".*\\.js" android:pathSuffix=".js" />
+                <data android:pathPattern=".*\\.ts" android:pathSuffix=".ts" />
+                <data android:pathPattern=".*\\.svg" android:pathSuffix=".svg" />
+                <data android:pathPattern=".*\\.py" android:pathSuffix=".py" />
+                <data android:pathPattern=".*\\.sh" android:pathSuffix=".sh" />
+                <data android:pathPattern=".*\\.srt" android:pathSuffix=".srt" />
+                <data android:pathPattern=".*\\.vtt" android:pathSuffix=".vtt" />
             </intent-filter>
         </activity>
 

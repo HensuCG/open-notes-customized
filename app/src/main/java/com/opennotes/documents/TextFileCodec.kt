@@ -18,11 +18,32 @@ data class TextFileFormat(val charset: String, val bom: ByteArray, val newline: 
 
 object TextFileCodec {
     const val MAX_BYTES = 4 * 1024 * 1024
-    val extensions = setOf("txt", "text", "md", "markdown", "log", "csv", "tsv", "json", "jsonl", "ndjson", "xml", "yaml", "yml", "toml", "ini", "cfg", "conf", "properties", "sql", "html", "htm", "css", "svg", "js", "ts", "py", "sh", "kt", "java", "c", "cpp", "h", "rs", "rst", "tex")
-    val mimeTypes = setOf("application/json", "application/ld+json", "application/xml", "application/javascript", "application/x-javascript", "application/yaml", "application/x-yaml", "application/toml", "application/sql", "application/x-ndjson")
+    private val extensions = setOf(
+        "txt", "text", "md", "markdown", "log", "csv", "tsv",
+        "json", "jsonl", "ndjson", "json5", "geojson", "jsonc", "ipynb",
+        "xml", "xhtml", "rss", "atom", "svg", "yaml", "yml", "toml",
+        "ini", "cfg", "conf", "config", "properties", "env", "editorconfig", "gitignore",
+        "sql", "html", "htm", "css", "js", "mjs", "ts", "tsx", "jsx", "py",
+        "sh", "bash", "zsh", "ps1", "bat", "cmd", "kt", "kts", "java", "c",
+        "cpp", "h", "hpp", "rs", "go", "rb", "php", "rst", "tex", "srt", "vtt",
+    )
 
-    fun supports(name: String, mime: String?): Boolean =
-        mime?.startsWith("text/") == true || mime in mimeTypes || name.substringAfterLast('.', "").lowercase() in extensions
+    private val mimeTypes = setOf(
+        "application/json", "application/x-json", "application/json5", "application/jsonl",
+        "application/ndjson", "application/x-ndjson", "application/xml",
+        "application/javascript", "application/x-javascript",
+        "application/yaml", "application/x-yaml", "application/toml", "application/sql",
+        "application/csv", "application/x-sh", "application/x-shellscript",
+        "application/x-php", "application/x-subrip", "application/x-ipynb+json", "image/svg+xml",
+    )
+
+    fun supports(name: String, mime: String?): Boolean {
+        val type = mime?.substringBefore(';')?.trim()?.lowercase().orEmpty()
+        val structuredText = type.startsWith("application/") &&
+            (type.endsWith("+json") || type.endsWith("+xml"))
+        return type.startsWith("text/") || type in mimeTypes || structuredText ||
+            name.substringAfterLast('.', "").lowercase() in extensions
+    }
 
     fun decode(bytes: ByteArray): Pair<String, TextFileFormat> {
         if (bytes.size > MAX_BYTES) throw TextFileTooLargeException()

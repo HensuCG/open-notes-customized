@@ -41,6 +41,30 @@ class ExternalTextFileTest {
     }
 
     @Test
+    fun opensAndSavesJsonLinesFromAFileManager() {
+        val original = """{"name":"first"}""" + "\n"
+        val edited = original + """{"name":"second"}""" + "\n"
+        val file = File(context.getExternalFilesDir(null), "editor-test.records.jsonl")
+        file.writeText(original)
+        try {
+            val intent = Intent(Intent.ACTION_EDIT)
+                .setDataAndType(uri(file), "application/octet-stream")
+                .setPackage(context.packageName)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            ActivityScenario.launch<TextFileActivity>(intent).use {
+                compose.waitUntil(10_000) {
+                    compose.onAllNodes(hasSetTextAction() and hasText(original)).fetchSemanticsNodes().size == 1
+                }
+                compose.onNode(hasSetTextAction()).performTextReplacement(edited)
+                compose.onNodeWithContentDescription(context.getString(R.string.save_text_file)).performClick()
+                compose.waitUntil(10_000) { file.readText() == edited }
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun protectsConflictingOriginalAndCanWriteACopy() {
         val file = File(context.getExternalFilesDir(null), "conflict-test.json").apply { writeText("original") }
         val copy = File(context.getExternalFilesDir(null), "copy-test.json").apply { writeText("") }
@@ -61,11 +85,25 @@ class ExternalTextFileTest {
 
     @Test
     fun advertisesOpenWithForTextAndStructuredDocuments() {
-        for ((name, mime) in listOf("test.txt" to "text/plain", "test.md" to "text/markdown", "test.json" to "application/json", "test.xml" to "application/xml", "test.yaml" to "application/octet-stream")) {
-            val target = Uri.parse("content://${context.packageName}.fileprovider/notes_backups/$name")
-            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(target, mime).setPackage(context.packageName)
-            val matches = context.packageManager.queryIntentActivities(intent, 0)
-            assertTrue("No Open With handler for $name ($mime)", matches.any { it.activityInfo.name == TextFileActivity::class.java.name })
+        val documents = listOf(
+            "test.txt" to "text/plain",
+            "test.md" to "text/markdown",
+            "test.json" to "application/json",
+            "test.xml" to "application/xml",
+            "test.yaml" to "application/octet-stream",
+            "test.records.jsonl" to "application/octet-stream",
+            "test.json5" to "application/json5",
+            "test.geojson" to "application/geo+json",
+            "test.svg" to "image/svg+xml",
+            "test.srt" to "application/x-subrip",
+        )
+        for (action in listOf(Intent.ACTION_VIEW, Intent.ACTION_EDIT)) {
+            for ((name, mime) in documents) {
+                val target = Uri.parse("content://${context.packageName}.fileprovider/notes_backups/$name")
+                val intent = Intent(action).setDataAndType(target, mime).setPackage(context.packageName)
+                val matches = context.packageManager.queryIntentActivities(intent, 0)
+                assertTrue("No $action handler for $name ($mime)", matches.any { it.activityInfo.name == TextFileActivity::class.java.name })
+            }
         }
     }
 }

@@ -39,7 +39,6 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.height
 import androidx.glance.layout.fillMaxWidth
-import com.opennotes.notes.presentation.addEditNote.components.markdown.stripMarkdown
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -125,9 +124,11 @@ fun SelectedNote(
             }
 
         if (note.title.isNotBlank()) {
-            Text(
-                text = note.title.stripMarkdown(),
-                style = TextStyle(color = contentColor, fontWeight = FontWeight.Bold, fontSize = 18.sp),
+            WidgetInlineMarkdown(
+                markdown = note.title,
+                color = contentColor,
+                fontSize = 18.sp,
+                bold = true,
                 maxLines = 2,
             )
             Spacer(modifier = GlanceModifier.height(8.dp))
@@ -137,7 +138,6 @@ fun SelectedNote(
             markdown = note.content,
             noteId = note.id,
             color = contentColor,
-            onContentChange = {},
         )
     }
 }

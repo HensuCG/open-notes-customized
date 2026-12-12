@@ -28,9 +28,9 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
-import androidx.glance.appwidget.CheckBox
 import androidx.glance.action.Action
 import androidx.glance.action.actionParametersOf
+import androidx.glance.appwidget.CheckBox
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
@@ -39,6 +39,7 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
+import androidx.glance.layout.RowScope
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -46,7 +47,6 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.layout.wrapContentHeight
 import androidx.glance.text.FontFamily
-import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
@@ -58,21 +58,17 @@ import java.io.File
 fun WidgetText(
     modifier: GlanceModifier = GlanceModifier,
     markdown: String,
-    weight: FontWeight = FontWeight.Normal,
     fontSize: TextUnit = 15.sp,
     color: ColorProvider,
-    onContentChange: (String) -> Unit = {},
     noteId: Int? = null,
 ) {
     val lines = markdown.lines()
     MarkdownWidgetContent(
         modifier = modifier,
         content = parseMarkdownElements(markdown),
-        weight = weight,
         lines = lines,
         fontSize = fontSize,
         color = color,
-        onContentChange = onContentChange,
         noteId = noteId,
     )
 }
@@ -81,11 +77,9 @@ fun WidgetText(
 fun MarkdownWidgetContent(
     modifier: GlanceModifier,
     content: List<MarkdownElement>,
-    weight: FontWeight,
     lines: List<String>,
     color: ColorProvider,
     fontSize: TextUnit,
-    onContentChange: (String) -> Unit,
     noteId: Int?,
 ) {
     val context = LocalContext.current
@@ -106,10 +100,8 @@ fun MarkdownWidgetContent(
                 index = index,
                 color = color,
                 content = content,
-                weight = weight,
                 fontSize = fontSize,
                 lines = lines,
-                onContentChange = onContentChange,
                 noteId = noteId,
             )
         }
@@ -123,9 +115,7 @@ fun WidgetMarkdownElement(
     content: List<MarkdownElement>,
     index: Int,
     color: ColorProvider,
-    weight: FontWeight,
     fontSize: TextUnit,
-    onContentChange: (String) -> Unit,
     noteId: Int?,
 ) {
     val element = content[index]
@@ -137,24 +127,17 @@ fun WidgetMarkdownElement(
     ) {
         when (element) {
             is Heading -> {
-                Text(
-                    text = element.text.stripMarkdown(),
-                    style =
-                        TextStyle(
-                            fontSize =
-                                when (element.level) {
-                                    in 1..6 -> (24 - (2 * element.level)).sp
-                                    else -> fontSize
-                                },
-                            fontWeight = FontWeight.Bold,
-                            color = color,
-                        ),
+                WidgetInlineMarkdown(
+                    markdown = element.text,
+                    fontSize = if (element.level in 1..6) (24 - 2 * element.level).sp else fontSize,
+                    color = color,
+                    bold = true,
                 )
             }
             is ImageInsertion -> {
                 val file = File(context.filesDir, element.photoUri)
                 if (file.exists()) {
-                    val bitmap = BitmapFactory.decodeFile(file.absolutePath)
+                    val bitmap = BitmapFactory.decodeFile(file.absolutePath) ?: return@Row
                     val maxFileSize = 15552000
                     if (bitmap.byteCount < maxFileSize) {
                         Image(
@@ -172,7 +155,6 @@ fun WidgetMarkdownElement(
                             style =
                                 TextStyle(
                                     fontSize = fontSize,
-                                    fontWeight = weight,
                                     color = GlanceTheme.colors.error,
                                 ),
                         )
@@ -181,30 +163,18 @@ fun WidgetMarkdownElement(
             }
             is NormalText -> {
                 if (element.text.isNotBlank()) {
-                    Text(
-                        text = element.text.stripMarkdown(),
-                        style =
-                            TextStyle(
-                                fontSize = fontSize,
-                                fontWeight = weight,
-                                color = color,
-                            ),
-                    )
+                    WidgetInlineMarkdown(element.text, color, fontSize)
                 }
             }
             is CheckboxItem -> {
                 MarkdownWidgetCheck(
                     content = {
-                        Text(
-                            text = element.text.stripMarkdown(),
-                            style =
-                                TextStyle(
-                                    fontSize = fontSize,
-                                    fontWeight = weight,
-                                    color = color,
-                                ),
+                        WidgetInlineMarkdown(
+                            markdown = element.text,
+                            color = color,
+                            fontSize = fontSize,
                             maxLines = 1,
-                            modifier = GlanceModifier.padding(start = 4.dp),
+                            modifier = GlanceModifier.defaultWeight().padding(start = 4.dp),
                         )
                     },
                     checked = element.checked,
@@ -222,15 +192,7 @@ fun WidgetMarkdownElement(
             }
             is ListItem -> {
                 val prefix = if (element.isNumbered && element.number != null) "${element.number}. " else "• "
-                Text(
-                    text = (prefix + element.text).stripMarkdown(),
-                    style =
-                        TextStyle(
-                            fontSize = fontSize,
-                            fontWeight = weight,
-                            color = color,
-                        ),
-                )
+                WidgetInlineMarkdown(prefix + element.text, color, fontSize)
             }
             is Quote -> {
                 Row(
@@ -244,14 +206,11 @@ fun WidgetMarkdownElement(
                                 .background(color),
                     ) {}
                     Spacer(modifier = GlanceModifier.width(6.dp))
-                    Text(
-                        text = element.text.stripMarkdown(),
-                        style =
-                            TextStyle(
-                                fontSize = fontSize,
-                                fontWeight = weight,
-                                color = color,
-                            ),
+                    WidgetInlineMarkdown(
+                        markdown = element.text,
+                        color = color,
+                        fontSize = fontSize,
+                        modifier = GlanceModifier.defaultWeight(),
                     )
                 }
             }
@@ -263,7 +222,6 @@ fun WidgetMarkdownElement(
                             style =
                                 TextStyle(
                                     fontSize = fontSize,
-                                    fontWeight = weight,
                                     fontFamily = FontFamily.Monospace,
                                     color = color,
                                 ),
@@ -275,22 +233,13 @@ fun WidgetMarkdownElement(
                         style =
                             TextStyle(
                                 fontSize = fontSize,
-                                fontWeight = weight,
                                 color = color,
                             ),
                     )
                 }
             }
             is Link -> {
-                Text(
-                    text = element.fullText.stripMarkdown(),
-                    style =
-                        TextStyle(
-                            fontSize = fontSize,
-                            fontWeight = weight,
-                            color = color,
-                        ),
-                )
+                WidgetInlineMarkdown(element.fullText, color, fontSize)
             }
             is HorizontalRule -> {
                 Box(
@@ -307,7 +256,7 @@ fun WidgetMarkdownElement(
 
 @Composable
 fun MarkdownWidgetCheck(
-    content: @Composable () -> Unit,
+    content: @Composable RowScope.() -> Unit,
     checked: Boolean,
     onCheckedChange: Action? = null,
 ) {

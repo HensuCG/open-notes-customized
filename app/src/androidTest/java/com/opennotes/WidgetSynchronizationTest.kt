@@ -5,6 +5,13 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.graphics.Typeface
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
+import android.text.style.StrikethroughSpan
+import android.text.style.StyleSpan
+import android.text.style.TypefaceSpan
+import android.text.style.UnderlineSpan
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
@@ -34,7 +41,8 @@ class WidgetSynchronizationTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val repository = EntryPoints.get(context.applicationContext, WidgetModelRepositoryEntryPoint::class.java).noteRepository()
-        val id = repository.insertNote(Note("Widget synchronization", "- [ ] Task\nOriginal", 1L, 1L, 0))
+        val markdown = "**Bold** *italic* ~~strike~~ `code` ==mark== ++line++ [docs](https://example.com)"
+        val id = repository.insertNote(Note("Widget synchronization", "- [ ] Task\n$markdown", 1L, 1L, 0))
         val host = AppWidgetHost(context, 4172)
         val widgetId = host.allocateAppWidgetId()
         val manager = AppWidgetManager.getInstance(context)
@@ -65,19 +73,43 @@ class WidgetSynchronizationTest {
                 waitFor(15_000) {
                     var ready = false
                     instrumentation.runOnMainSync {
-                        val tree = widget?.let { descendants(it).joinToString(" | ") { view -> view.javaClass.simpleName + if (view is TextView) ":" + view.text else "" } } ?: "missing host"
+                        val tree = widget?.let { root ->
+                            descendants(root).joinToString(" | ") { view ->
+                                "${view.javaClass.simpleName}(${view.width}x${view.height})" + when (view) {
+                                    is ListView -> " count=${view.count} adapter=${view.adapter?.javaClass?.simpleName}"
+                                    is TextView -> ":${view.text}"
+                                    else -> ""
+                                }
+                            }
+                        } ?: "missing host"
                         if (tree != lastTree) { android.util.Log.i("WidgetSyncTest", tree); lastTree = tree }
-                        ready = widget?.let { descendants(it).any { v -> v is CompoundButton } } == true
+                        ready = widget?.let { root ->
+                            val views = descendants(root)
+                            views.any { it is CompoundButton } &&
+                                views.filterIsInstance<TextView>().any { it.text.toString() == "Bold italic strike code mark line docs" }
+                        } == true
                     }
                     ready
                 }
                 instrumentation.runOnMainSync {
-                    val check = descendants(requireNotNull(widget)).filterIsInstance<CompoundButton>().first()
+                    val views = descendants(requireNotNull(widget))
+                    val text = views.filterIsInstance<TextView>()
+                        .first { it.text.toString() == "Bold italic strike code mark line docs" }.text as Spanned
+                    fun coveredText(span: Any) = text.subSequence(text.getSpanStart(span), text.getSpanEnd(span)).toString()
+                    val styles = text.getSpans(0, text.length, StyleSpan::class.java).associate { it.style to coveredText(it) }
+                    assertEquals("Bold", styles[Typeface.BOLD])
+                    assertEquals("italic", styles[Typeface.ITALIC])
+                    assertEquals("strike", coveredText(text.getSpans(0, text.length, StrikethroughSpan::class.java).single()))
+                    assertEquals("code", coveredText(text.getSpans(0, text.length, TypefaceSpan::class.java).single()))
+                    assertEquals(setOf("code", "mark"), text.getSpans(0, text.length, BackgroundColorSpan::class.java).map(::coveredText).toSet())
+                    assertEquals(setOf("line", "docs"), text.getSpans(0, text.length, UnderlineSpan::class.java).map(::coveredText).toSet())
+
+                    val check = views.filterIsInstance<CompoundButton>().first()
                     assertFalse(check.isChecked)
                     check.performClick()
                 }
                 waitFor(10_000) { repository.getNoteById(id)?.content?.startsWith("- [x]") == true }
-                compose.waitUntil(10_000) { compose.onAllNodes(hasSetTextAction() and hasText("- [x] Task\nOriginal")).fetchSemanticsNodes().size == 1 }
+                compose.waitUntil(10_000) { compose.onAllNodes(hasSetTextAction() and hasText("- [x] Task\n$markdown")).fetchSemanticsNodes().size == 1 }
 
                 // Glance compositions expire after inactivity. A Room Flow alone stops working then.
                 delay(50_000)

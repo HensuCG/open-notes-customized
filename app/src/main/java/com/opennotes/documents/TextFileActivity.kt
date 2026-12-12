@@ -159,6 +159,11 @@ private class CreateTextDocument : ActivityResultContracts.CreateDocument("text/
         val extension = input.substringAfterLast('.', "").lowercase()
         val mime = when (extension) {
             "md", "markdown" -> "text/markdown"
+            "json" -> "application/json"
+            "jsonl", "ndjson" -> "application/x-ndjson"
+            "json5" -> "application/json5"
+            "geojson" -> "application/geo+json"
+            "ipynb" -> "application/x-ipynb+json"
             "yaml", "yml" -> "application/yaml"
             "toml" -> "application/toml"
             else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "text/plain"

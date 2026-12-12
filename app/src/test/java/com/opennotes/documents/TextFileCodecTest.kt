@@ -36,6 +36,14 @@ class TextFileCodecTest {
             assertTrue(name, TextFileCodec.supports(name, "application/octet-stream"))
         }
         assertTrue(TextFileCodec.supports("opaque", "text/plain"))
+        assertTrue(TextFileCodec.supports("opaque", "application/vnd.api+json; charset=UTF-8"))
+        assertTrue(TextFileCodec.supports("opaque", "application/JSON5"))
+        assertTrue(TextFileCodec.supports("opaque", "application/rss+xml"))
+        assertTrue(TextFileCodec.supports("opaque", "image/svg+xml"))
+        for (name in listOf("lines.JSONL", "settings.local.jsonc", "map.geojson", ".env", "captions.vtt")) {
+            assertTrue(name, TextFileCodec.supports(name, "application/octet-stream"))
+        }
+        assertFalse(TextFileCodec.supports("opaque", "application/octet-stream"))
         assertFalse(TextFileCodec.supports("photo.png", "image/png"))
     }
 
