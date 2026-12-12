@@ -139,7 +139,6 @@
     <string name="language_en">Angielski</string>
     <string name="language_es">Hiszpański</string>
     <string name="language_fr">Francuski</string>
-    <string name="language_pl">Polski</string>
 
     <!-- Widgets -->
     <string name="widget_tap_to_select">Dotknij, aby wybrać notatkę</string>
@@ -194,4 +193,24 @@
     <string name="navigate_desc">Nawigacja</string>
     <string name="github_content_desc">GitHub</string>
 
+    <string name="pure_black_widgets_title">Czarne widżety</string>
+    <string name="pure_black_widgets_subtitle">Używaj czarnego tła i białego tekstu w obu widżetach ekranu głównego</string>
+    <string name="auto_number_lines">Automatycznie numeruj wiersze</string>
+    <string name="line_numbering_on">Włączono automatyczne numerowanie wierszy</string>
+    <string name="line_numbering_off">Wyłączono automatyczne numerowanie wierszy</string>
+
+    <!-- External text files -->
+    <string name="open_text_file">Otwórz plik tekstowy</string>
+    <string name="save_text_file">Zapisz plik</string>
+    <string name="save_file_copy">Zapisz kopię</string>
+    <string name="discard_file_changes">Odrzuć zmiany</string>
+    <string name="file_unsaved">Niezapisane zmiany</string>
+    <string name="file_unsaved_prompt">Zapisać zmiany przed zamknięciem pliku?</string>
+    <string name="file_read_only">Ten plik jest tylko do odczytu. Możesz go edytować i zapisać kopię.</string>
+    <string name="file_ready">Edytujesz oryginalny plik</string>
+    <string name="file_saved">Zapisano plik</string>
+    <string name="file_open_error">Nie można otworzyć tego pliku tekstowego. Użyj pliku UTF-8 lub pliku Unicode ze znacznikiem BOM o rozmiarze do 4 MB.</string>
+    <string name="file_save_error">Nie udało się zapisać pliku. Zachowano wersję roboczą. Spróbuj zapisać kopię.</string>
+    <string name="file_changed_error">Plik zmienił się poza aplikacją. Zapisz kopię, aby zachować obie wersje.</string>
+    <string name="file_too_large">Plik przekracza 4 MB. Zachowano wersję roboczą. Zmniejsz rozmiar pliku przed zapisaniem.</string>
 </resources>
