@@ -128,7 +128,8 @@ class WidgetSynchronizationTest {
         } finally {
             host.stopListening()
             host.deleteAppWidgetId(widgetId)
-            repository.getNoteById(id)?.let { repository.deleteNote(it) }
+            repository.moveNotesToTrash(listOf(id), System.currentTimeMillis())
+            repository.deleteNotesPermanently(listOf(id))
         }
     }
 

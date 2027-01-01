@@ -2,14 +2,14 @@ package com.opennotes.notes.domain.util
 
 /** Operates on physical lines without changing line endings, indentation, or other text. */
 object Checklist {
-    private val marker = Regex("^\\s*(?:[-*+]\\s+)?\\[([ xX])] *(?:.*)$")
+    internal val marker = Regex("""^([ \t]*(?:[-*][ \t]*|\+[ \t]+)?)\[([ xX])](?:[ \t]+(.*))?$""")
     private val lines = Regex("[^\\r\\n]*(?:\\r\\n|\\r|\\n|$)")
 
     fun setChecked(text: String, lineIndex: Int, expectedLine: String, checked: Boolean): String? {
         val line = lines.findAll(text).elementAtOrNull(lineIndex) ?: return null
         val body = line.value.trimEnd('\r', '\n')
         if (body != expectedLine) return null
-        val state = marker.matchEntire(body)?.groups?.get(1) ?: return null
+        val state = marker.matchEntire(body)?.groups?.get(2) ?: return null
         val offset = line.range.first + state.range.first
         return text.replaceRange(offset, offset + 1, if (checked) "x" else " ")
     }
@@ -23,9 +23,9 @@ object Checklist {
         if (before.size != after.size) return local
         var result = local
         before.forEachIndexed { index, old ->
-            val oldState = marker.matchEntire(old)?.groups?.get(1) ?: return@forEachIndexed
+            val oldState = marker.matchEntire(old)?.groups?.get(2) ?: return@forEachIndexed
             val new = after[index]
-            val newState = marker.matchEntire(new)?.groups?.get(1) ?: return@forEachIndexed
+            val newState = marker.matchEntire(new)?.groups?.get(2) ?: return@forEachIndexed
             if (old.replaceRange(oldState.range, " ") != new.replaceRange(newState.range, " ")) return@forEachIndexed
             if (oldState.value.equals(newState.value, ignoreCase = true)) return@forEachIndexed
             val candidates = result.lines().withIndex().filter { it.value == old }

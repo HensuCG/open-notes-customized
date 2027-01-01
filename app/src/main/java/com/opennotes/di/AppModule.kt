@@ -29,13 +29,21 @@ import com.opennotes.notes.data.repository.NoteRepositoryImpl
 import com.opennotes.notes.domain.repository.NoteRepository
 import com.opennotes.widget.WidgetUpdateScheduler
 import com.opennotes.notes.domain.usecase.AddNote
-import com.opennotes.notes.domain.usecase.DeleteNote
+import com.opennotes.notes.domain.usecase.DeleteNotesPermanently
+import com.opennotes.notes.domain.usecase.EmptyTrash
 import com.opennotes.notes.domain.usecase.ExportUseCases
 import com.opennotes.notes.domain.usecase.GetNote
 import com.opennotes.notes.domain.usecase.GetNotes
+import com.opennotes.notes.domain.usecase.GetTrashNotes
+import com.opennotes.notes.domain.usecase.ImportTextNote
 import com.opennotes.notes.domain.usecase.ImportUseCases
+import com.opennotes.notes.domain.usecase.MoveNotesToTrash
 import com.opennotes.notes.domain.usecase.NoteUseCases
+import com.opennotes.notes.domain.usecase.RestoreNotes
 import com.opennotes.notes.domain.usecase.SearchNotesUseCase
+import com.opennotes.notes.domain.usecase.SetPinned
+import com.opennotes.notes.domain.usecase.UpdateNote
+import com.opennotes.notes.domain.usecase.UpdateReminder
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -59,6 +67,7 @@ object AppModule {
                 NoteDatabase.MIGRATION_4_5,
                 NoteDatabase.MIGRATION_5_6,
                 NoteDatabase.MIGRATION_6_7,
+                NoteDatabase.MIGRATION_7_8,
             ).build()
 
     @Provides
@@ -83,12 +92,20 @@ object AppModule {
         fileHandler: FileHandler,
     ): NoteUseCases =
         NoteUseCases(
-            deleteNote = DeleteNote(repository),
             addNote = AddNote(repository),
+            updateNote = UpdateNote(repository),
             getNote = GetNote(repository),
             getNotes = GetNotes(repository),
+            getTrashNotes = GetTrashNotes(repository),
             searchNotes = SearchNotesUseCase(repository),
+            setPinned = SetPinned(repository),
+            updateReminder = UpdateReminder(repository),
+            moveNotesToTrash = MoveNotesToTrash(repository),
+            restoreNotes = RestoreNotes(repository),
+            deleteNotesPermanently = DeleteNotesPermanently(repository),
+            emptyTrash = EmptyTrash(repository),
             importNotes = ImportUseCases(repository, fileHandler, jsonHandler),
+            importTextNote = ImportTextNote(repository, fileHandler),
             exportNotes = ExportUseCases(repository, fileHandler, jsonHandler),
         )
 }

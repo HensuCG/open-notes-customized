@@ -36,6 +36,7 @@ data class NoteEntity(
     val repeatUnit: String? = null,
     @PrimaryKey val id: Int? = null,
     @ColumnInfo(defaultValue = "0") val autoNumberLines: Boolean = false,
+    val deletedAt: Long? = null,
 ) {
     fun toNote(): Note =
         Note(
@@ -50,6 +51,7 @@ data class NoteEntity(
             repeatUnit = repeatUnit,
             id = id,
             autoNumberLines = autoNumberLines,
+            deletedAt = deletedAt,
         )
 }
 
@@ -66,4 +68,5 @@ fun Note.toNoteEntity(): NoteEntity =
         repeatUnit = repeatUnit,
         id = id,
         autoNumberLines = autoNumberLines,
+        deletedAt = deletedAt,
     )

@@ -19,3 +19,5 @@
 - Use the shared Markdown parser so checkboxes take precedence over generic lists. Test widget taps, app edits after Glance inactivity, and both directions of database synchronization on an emulator. Grant widget binding only to the emulator test package with `adb shell appwidget grantbind --package com.opennotes --user 0`.
 - Render widget inline Markdown with Android parcelable text spans derived from the app's Markdown parser. Keep fenced code literal and task taps bound to their original source lines.
 - When adding external text formats, cover both the codec's filename and MIME checks and the Android Open with filters. Keep the folder picker available for text files whose providers use generic MIME types or opaque URIs.
+
+- The fork and upstream shipped different Room version 7 schemas. Preserve the conditional version 7 to 8 migration and test the version 6, fork version 7, and upstream version 7 upgrade fixtures. Keep file-manager Open with and Edit routed to in-place editing. Use the import picker or Share to create a note from a text file.

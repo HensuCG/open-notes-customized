@@ -26,6 +26,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.opennotes.notes.domain.model.AppIcon
+import com.opennotes.notes.domain.model.AppName
 import com.opennotes.settings.domain.model.NotesLayout
 import com.opennotes.settings.domain.model.Settings
 import com.opennotes.settings.domain.model.ThemeMode
@@ -47,6 +48,7 @@ class DataStoreRepository
             // New theme settings
             private val THEME_MODE = stringPreferencesKey("theme_mode")
             private val APP_ICON = stringPreferencesKey("app_icon")
+            private val APP_NAME = stringPreferencesKey("app_name")
             private val BLACK_THEME = booleanPreferencesKey("black_theme")
             private val PURE_BLACK_WIDGETS = booleanPreferencesKey("pure_black_widgets")
 
@@ -71,6 +73,7 @@ class DataStoreRepository
             dataStore.edit { preferences ->
                 preferences[THEME_MODE] = settings.themeMode.name
                 preferences[APP_ICON] = settings.appIcon.name
+                preferences[APP_NAME] = settings.appName.name
                 preferences[BLACK_THEME] = settings.blackTheme
                 preferences[PURE_BLACK_WIDGETS] = settings.pureBlackWidgets
                 preferences[COLOR_SCHEME] = settings.colorScheme.toString()
@@ -132,6 +135,14 @@ class DataStoreRepository
                             AppIcon.DEFAULT
                         }
 
+                    val appNameName = preferences[APP_NAME] ?: AppName.DEFAULT.name
+                    val appName =
+                        try {
+                            AppName.valueOf(appNameName)
+                        } catch (e: IllegalArgumentException) {
+                            AppName.DEFAULT
+                        }
+
                     val blackTheme = preferences[BLACK_THEME] ?: false
                     val colorScheme = preferences[COLOR_SCHEME]?.toLongOrNull() ?: 0L
                     val dynamicColor = preferences[DYNAMIC_COLOR] ?: true
@@ -150,6 +161,7 @@ class DataStoreRepository
                     Settings(
                         themeMode = themeMode,
                         appIcon = appIcon,
+                        appName = appName,
                         blackTheme = blackTheme,
                         pureBlackWidgets = preferences[PURE_BLACK_WIDGETS] ?: false,
                         colorScheme = colorScheme,
@@ -197,8 +209,27 @@ class DataStoreRepository
                     migrateLegacyThemeMode(prefs, defaultSettings)
                 }
 
+            val appIcon =
+                prefs[APP_ICON]?.let {
+                    try {
+                        AppIcon.valueOf(it)
+                    } catch (e: IllegalArgumentException) {
+                        defaultSettings.appIcon
+                    }
+                } ?: defaultSettings.appIcon
+            val appName =
+                prefs[APP_NAME]?.let {
+                    try {
+                        AppName.valueOf(it)
+                    } catch (e: IllegalArgumentException) {
+                        defaultSettings.appName
+                    }
+                } ?: defaultSettings.appName
+
             return Settings(
                 themeMode = themeMode,
+                appIcon = appIcon,
+                appName = appName,
                 blackTheme = prefs[BLACK_THEME] ?: defaultSettings.blackTheme,
                 pureBlackWidgets = prefs[PURE_BLACK_WIDGETS] ?: defaultSettings.pureBlackWidgets,
                 biometricLock = prefs[BIOMETRIC_LOCK] ?: defaultSettings.biometricLock,

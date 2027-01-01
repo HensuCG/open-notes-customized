@@ -18,6 +18,8 @@
 
 package com.opennotes.notes.presentation.addEditNote.components.markdown
 
+import com.opennotes.notes.domain.util.Checklist
+
 interface MarkdownLineProcessor {
     fun canProcessLine(line: String): Boolean
 
@@ -55,14 +57,15 @@ class CodeBlockProcessor : MarkdownLineProcessor {
 }
 
 class CheckboxProcessor : MarkdownLineProcessor {
-    override fun canProcessLine(line: String): Boolean = line.matches(Regex("^\\s*(?:[-*+]\\s+)?\\[[ xX]](?:\\s.*)?$"))
+    override fun canProcessLine(line: String): Boolean = Checklist.marker.matches(line)
 
     override fun processLine(
         line: String,
         builder: MarkdownBuilder,
     ) {
-        val checked = Regex("^\\s*(?:[-*+]\\s+)?\\[([ xX])]").find(line)?.groupValues?.get(1) != " "
-        val text = line.replace(Regex("^\\s*(?:[-*+]\\s+)?\\[[ xX]] ?"), "").trim()
+        val match = Checklist.marker.matchEntire(line) ?: return
+        val checked = match.groupValues[2].equals("x", ignoreCase = true)
+        val text = match.groupValues[3].trim()
         builder.add(CheckboxItem(text, checked, builder.lineIndex))
     }
 }
@@ -170,6 +173,7 @@ fun String.stripMarkdown(): String {
         var processedLine = line
 
         val trimmedLine = processedLine.trim()
+        val checkbox = Checklist.marker.matchEntire(trimmedLine)
         when {
             trimmedLine.startsWith("#") -> {
                 processedLine = trimmedLine.dropWhile { it == '#' }.trim()
@@ -177,10 +181,9 @@ fun String.stripMarkdown(): String {
             trimmedLine.startsWith(">") -> {
                 processedLine = processedLine.dropWhile { it == '>' }.trim()
             }
-            trimmedLine.matches(Regex("^\\s*(?:[-*+]\\s+)?\\[[ xX]](?:\\s.*)?$")) -> {
-                val isChecked = processedLine.contains(Regex("\\[[Xx]]"))
-                val text = trimmedLine.replace(Regex("^\\s*(?:[-*+]\\s+)?\\[[ xX]] ?"), "").trim()
-                processedLine = (if (isChecked) "[✓] " else "[ ] ") + text
+            checkbox != null -> {
+                val checked = checkbox.groupValues[2].equals("x", ignoreCase = true)
+                processedLine = (if (checked) "[✓] " else "[ ] ") + checkbox.groupValues[3].trim()
             }
             trimmedLine.startsWith("- ") ||
                 trimmedLine.startsWith("+ ") ||
